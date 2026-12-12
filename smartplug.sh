@@ -30,7 +30,7 @@ install) push || exit 1; if running; then echo "already running (use restart to 
 restart) push || exit 1; phone stop; start ;;
 stop)    phone stop ;;
 status)  running && echo "guard running" || echo "guard NOT running"
-         sh_ "cat $D/state 2>/dev/null" | { read -r t lvl chg want bad && echo "battery $lvl%, charging $chg (want $want), failures $bad, at $(date -d @$t +%T 2>/dev/null || echo $t)"; }
+         sh_ "cat $D/state 2>/dev/null" | { read -r t lvl chg want bad && echo "battery $lvl%, charging $chg (want $want), failures $bad, updated $(( $(date +%s) - t ))s ago"; }
          sh_ "tail -n 5 $D/log 2>/dev/null" ;;
 log)     sh_ "cat $D/log" ;;
 test|calibrate|cycle) push || exit 1; phone "$@" ;;

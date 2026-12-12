@@ -9,6 +9,7 @@
 # after every switch and the switch is repeated until it is right, because "USB powered: true" can mean 100 mA.
 D=/data/local/tmp/smartplug; L=$D/log
 [ -f $D/config ] && . $D/config
+MODE=${MODE:-auto}          # auto: decide by LOW/HIGH. plug: only follow the want file (set by an outside controller)
 LOW=${LOW:-40}              # start charging at or below this %
 HIGH=${HIGH:-80}            # stop charging at or above this %
 SWITCHES_ON=${SWITCHES_ON:-2}  # switches needed to come back at full power (1 or 2, see calibrate)
@@ -78,16 +79,18 @@ keep_app() {
   say "$KEEP_APP was killed, starting it: $r"; sleep 20
 }
 up=0; read_bat; want=$(cat $D/want 2>/dev/null); [ "$want" = off ] || want=on
-say "started at $lvl%, charging $chg, limits $LOW-$HIGH%, port $PORT"; bad=0; wait=0
+[ "$MODE" = plug ] && lim="plug mode" || lim="limits $LOW-$HIGH%"
+say "started at $lvl%, charging $chg, $lim, port $PORT"; bad=0; wait=0
 while :; do
   keep_app; read_bat
   if [ -n "$lvl" ]; then
-    n=$(decide $lvl $want); [ "$n" = "$want" ] || { want=$n; say "$lvl%: turning charging $want"; }; echo $want > $D/want
+    if [ "$MODE" = plug ]; then n=$(cat $D/want 2>/dev/null); [ "$n" = off ] || n=on; else n=$(decide $lvl $want); fi
+    [ "$n" = "$want" ] || { want=$n; wait=0; say "$lvl%: turning charging $want"; }; echo $want > $D/want
     if [ "$chg" != "$want" ] && cabled && [ $(date +%s) -ge $wait ]; then
       if switch_to $want; then bad=0; say "charging $want at $lvl% after $i tries, limit $max"
       else bad=$((bad+1)); wait=$(( $(date +%s) + 600 )); say "could not turn charging $want at $lvl% after $i tries ($chg), trying again in 10 minutes"; fi
     fi
     echo "$(date +%s) $lvl $chg $want $bad" > $D/state
   fi
-  sleep $INTERVAL
+  w=0; while [ $w -lt $INTERVAL ]; do sleep 5; w=$((w+5)); [ "$(cat $D/want 2>/dev/null)" = "$want" ] || break; done  # react to a new request within 5 s
 done

@@ -41,6 +41,12 @@ Restart it automatically after a phone restart (Linux): copy `systemd/smartplug.
 
 Port 5555 is reachable from your whole network. Use it only on a network you trust.
 
+## Homedroid module
+
+On [Homedroid](https://github.com/sudiptacmd/homedroid), SmartPlug runs as a module: Homedroid installs it, keeps the watchdog running and starts it again with the server. `homedroid/module.py` prints the catalog entry (it embeds the scripts); `homedroid/run.sh` is its entry point. The module serves a status page on port 8790 and keeps its settings and adb key in `/var/lib/smartplug`. It still needs `adb tcpip 5555` from a computer after each phone restart, plus the "Allow debugging" prompt the first time.
+
+**Plug mode:** set `MODE=plug` and SmartPlug stops deciding by itself. It acts as the smart plug for Homedroid's built-in **Battery guard** instead: set Battery guard's on address to `http://127.0.0.1:8790/cgi-bin/on`, its off address to `http://127.0.0.1:8790/cgi-bin/off`, and the method to GET. The addresses answer only to the phone itself. SmartPlug switches within about 5 seconds of a request, checks the real current and holds that state.
+
 ## Commands
 
 | Command | Does |
@@ -78,6 +84,8 @@ Read this before changing or running anything.
 **Where things are**
 - `guard.sh` runs on the phone. All the logic is there: `decide` (when to switch), `attempt` / `switch_to` (switching), `keep_app`.
 - `smartplug.sh` runs on the computer or in Termux. The `phone()` helper runs guard commands detached on the phone.
+- `homedroid/` holds the Homedroid module: `module.py` (catalog entry) and `run.sh` (watchdog, status page, plug-mode CGI).
+- `MODE=plug`: `guard.sh` follows the `want` file instead of `decide`. The CGI writes the file and the guard reacts within 5 s.
 - Phone data: `/data/local/tmp/smartplug/{log,state,pid,want,config}`. `state` is `epoch level chg want failures`.
 
 **Workflow for a change**

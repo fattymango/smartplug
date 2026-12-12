@@ -1,5 +1,6 @@
 # Copy to `config` next to smartplug.sh and edit. smartplug.sh pushes it to the phone on install/restart.
 # Every setting is optional; these are the defaults.
+MODE=auto           # auto: decide by LOW/HIGH. plug: follow an outside controller (e.g. Homedroid Battery guard)
 LOW=40              # start charging at or below this %
 HIGH=80             # stop charging at or above this %
 SWITCHES_ON=2       # port switches needed to get full power back (run `smartplug.sh calibrate` to find out)
