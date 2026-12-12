@@ -1,0 +1,7 @@
+[Unit]
+Description=Check the usbc-charge-limit guard every 2 minutes
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=2min
+[Install]
+WantedBy=timers.target

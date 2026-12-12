@@ -1,0 +1,14 @@
+# Copy to `config` next to ucl.sh and edit. ucl.sh pushes it to the phone on install/restart.
+# Every setting is optional; these are the defaults.
+LOW=40              # start charging at or below this %
+HIGH=80             # stop charging at or above this %
+SWITCHES_ON=2       # port switches needed to get full power back (run `ucl.sh calibrate` to find out)
+FULL=1000000        # charging limit in µA that counts as real charging; lower counts as "weak"
+TRIES=10            # attempts per change before waiting 10 minutes
+INTERVAL=60         # seconds between battery checks
+#PORT=port0         # USB port id; detected from `dumpsys usb` if unset
+
+# Optional: start an app again if Android kills it (for phones that run a server app).
+#KEEP_APP=com.example.server        # package name
+#KEEP_SERVICE=.ServerService        # only restart if this service was running (so stopping it by hand is respected)
+#KEEP_REINSTALL=1                   # also reinstall the app's own APK; fires MY_PACKAGE_REPLACED, which some apps use to start
