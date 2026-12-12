@@ -1,7 +1,7 @@
 [Unit]
-Description=Make sure the usbc-charge-limit guard is running on the phone
+Description=Make sure the smartplug guard is running on the phone
 [Service]
 Type=oneshot
 # Set this to the phone's serial from `adb devices` (or remove it if only one phone is ever connected).
 Environment=ANDROID_SERIAL=YOUR_SERIAL
-ExecStart=%h/usbc-charge-limit/ucl.sh watch
+ExecStart=%h/smartplug/smartplug.sh watch

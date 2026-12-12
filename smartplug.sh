@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# usbc-charge-limit helper. Runs wherever adb runs: a computer, or the phone itself (Termux) over adb-over-Wi-Fi.
-# Picks the phone from ANDROID_SERIAL like adb does. Usage: ucl.sh install|restart|stop|status|log|test|calibrate [N]|cycle N|watch|loop
+# smartplug helper. Runs wherever adb runs: a computer, or the phone itself (Termux) over adb-over-Wi-Fi.
+# Picks the phone from ANDROID_SERIAL like adb does. Usage: smartplug.sh install|restart|stop|status|log|test|calibrate [N]|cycle N|watch|loop
 set -u
-H=$(dirname "$(readlink -f "$0")"); D=/data/local/tmp/usbc-charge-limit
-CONFIG=${UCL_CONFIG:-$H/config}; ALERT_BELOW=${ALERT_BELOW:-35}
+H=$(dirname "$(readlink -f "$0")"); D=/data/local/tmp/smartplug
+CONFIG=${SMARTPLUG_CONFIG:-$H/config}; ALERT_BELOW=${ALERT_BELOW:-35}
 a() { timeout 60 adb "$@"; }
 sh_() { a shell "$@" </dev/null; }
 running() { sh_ "p=\$(cat $D/pid 2>/dev/null) && grep -q guard.sh /proc/\$p/cmdline 2>/dev/null"; }
@@ -43,5 +43,5 @@ watch)   # one check, for a timer: start the guard if it is not running, warn if
     alert "Phone battery at $lvl% and not charging properly" "Unplug the cable for a minute and plug it back in, or use another charger."
   exit 0 ;;
 loop) while :; do "$0" watch; sleep 120; done ;;
-*) echo "usage: ucl.sh install|restart|stop|status|log|test|calibrate [N]|cycle N|watch|loop"; exit 1 ;;
+*) echo "usage: smartplug.sh install|restart|stop|status|log|test|calibrate [N]|cycle N|watch|loop"; exit 1 ;;
 esac

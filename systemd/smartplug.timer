@@ -1,5 +1,5 @@
 [Unit]
-Description=Check the usbc-charge-limit guard every 2 minutes
+Description=Check the smartplug guard every 2 minutes
 [Timer]
 OnBootSec=1min
 OnUnitInactiveSec=2min

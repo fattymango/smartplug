@@ -1,13 +1,13 @@
 #!/system/bin/sh
-# usbc-charge-limit: keeps an Android phone's battery between LOW and HIGH percent without root.
-# Runs on the phone as the adb shell user (started by ucl.sh). Commands: run | stop | test | calibrate [N] | cycle N
+# smartplug: keeps an Android phone's battery between LOW and HIGH percent without root.
+# Runs on the phone as the adb shell user (started by smartplug.sh). Commands: run | stop | test | calibrate [N] | cycle N
 #
 # How: `dumpsys usb set-port-roles <port> source host` makes the phone stop taking power from the charger and
 # reattach a few seconds later, like pulling the cable. One switch from charging leaves it attached but not charging.
 # Getting full power back can need a second switch right after the phone reattaches, before it has finished
 # identifying the charger (SWITCHES_ON=2; `calibrate` finds what your phone needs). The real charging limit is read
 # after every switch and the switch is repeated until it is right, because "USB powered: true" can mean 100 mA.
-D=/data/local/tmp/usbc-charge-limit; L=$D/log
+D=/data/local/tmp/smartplug; L=$D/log
 [ -f $D/config ] && . $D/config
 LOW=${LOW:-40}              # start charging at or below this %
 HIGH=${HIGH:-80}            # stop charging at or above this %
@@ -37,7 +37,7 @@ attempt() { sw=1; [ "$1" = on ] && sw=$SWITCHES_ON; si=0; while [ $si -lt $sw ];
 # switch_to on|off: sets i to the number of tries
 switch_to() { i=0; while [ $i -lt $TRIES ]; do i=$((i+1)); attempt $1 || return 1; [ "$chg" = "$1" ] && return 0; done; return 1; }
 alive() { p=$(cat $D/pid 2>/dev/null) && [ "$p" != $$ ] && grep -q guard.sh /proc/$p/cmdline 2>/dev/null; }
-busy() { alive && { echo "the guard is running (pid $p); stop it first: ucl.sh stop"; exit 1; }; }
+busy() { alive && { echo "the guard is running (pid $p); stop it first: smartplug.sh stop"; exit 1; }; }
 
 case ${1:-run} in
 test)

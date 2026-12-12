@@ -1,8 +1,8 @@
-# Copy to `config` next to ucl.sh and edit. ucl.sh pushes it to the phone on install/restart.
+# Copy to `config` next to smartplug.sh and edit. smartplug.sh pushes it to the phone on install/restart.
 # Every setting is optional; these are the defaults.
 LOW=40              # start charging at or below this %
 HIGH=80             # stop charging at or above this %
-SWITCHES_ON=2       # port switches needed to get full power back (run `ucl.sh calibrate` to find out)
+SWITCHES_ON=2       # port switches needed to get full power back (run `smartplug.sh calibrate` to find out)
 FULL=1000000        # charging limit in µA that counts as real charging; lower counts as "weak"
 TRIES=10            # attempts per change before waiting 10 minutes
 INTERVAL=60         # seconds between battery checks
