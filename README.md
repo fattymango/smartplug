@@ -43,15 +43,23 @@ Commands that switch the port (`stop`, `restart`, `calibrate`, `cycle`) run deta
 
 Commands: `install`, `restart` (to load config changes), `stop` (stops the guard **and turns charging back on**), `status`, `log`, `test`, `calibrate [N]`, `cycle N` (N off/on cycles, each held for 25 s, printing the real current limit), `watch`, `loop`.
 
-## Phone-only mode (UNTESTED)
+## Phone-only mode (no computer needed day to day)
 
-`ucl.sh` runs anywhere adb runs, including [Termux](https://termux.dev) on the phone itself (`pkg install android-tools`). The phone then has to grant adb access to itself over Wi-Fi:
+`ucl.sh` runs anywhere adb runs, including on the phone itself: [Termux](https://termux.dev) (`pkg install android-tools`) or any Linux environment app with `bash`, `adb` and `timeout`. The phone grants adb access to itself over Wi-Fi, and then starts and watches the guard on its own. Over Wi-Fi, adb stays connected while the port switches, unlike over USB.
 
-1. **Either** connect the phone to a computer once and run `adb tcpip 5555`. Then in Termux: `adb connect 127.0.0.1:5555` and accept the prompt on the phone screen. This lasts until the phone restarts.
-2. **Or** use Wireless debugging (Android 11+): pair Termux's adb with the pairing code (`adb pair 127.0.0.1:<pairing port>`), then `adb connect 127.0.0.1:<port>`. Android turns Wireless debugging off after a restart and changes the port each time.
-3. In Termux: `ANDROID_SERIAL=127.0.0.1:5555 ./ucl.sh install`, then keep `ANDROID_SERIAL=127.0.0.1:5555 ./ucl.sh loop` running (`termux-wake-lock` helps).
+Tested on the Galaxy A70 (Android 11, Wireless debugging, an Alpine environment on the phone): `watch` started the guard, `status`, `stop` and `cycle` worked, and charging came back at 2.3 A on the first try.
 
-Adb over Wi-Fi opens another way into the phone. Only devices whose key you accepted can connect, but turn it off when you don't need it.
+**1. Give the phone an adb key it trusts.** Pick one:
+- **Pair it:** Developer options → Wireless debugging → Pair device with pairing code. Then on the phone run `adb pair 127.0.0.1:<pairing port> <code>`.
+- **Or reuse your computer's key** (no pairing): copy `~/.android/adbkey` and `adbkey.pub` from a computer the phone already trusts over USB into `~/.android/` of the phone-side environment (`chmod 600`). Wireless debugging accepts keys that were authorized over USB. **That key gives debugging access to every device that trusts that computer, so keep it in the app's private storage and don't share it.**
+
+**2. Connect to itself.** Either:
+- **Wireless debugging (Android 11+):** use the IP and port shown on the Wireless debugging screen (`adb connect 127.0.0.1:<port>`). Android turns Wireless debugging off after a restart and picks a new port each time it is turned on, so after a restart you turn it on again and update the port.
+- **Or legacy TCP:** run `adb tcpip 5555` once from a computer over USB, then `adb connect 127.0.0.1:5555` on the phone. This needs a computer once after every phone restart, and it restarts adbd, which stops a running guard (`watch` starts it again).
+
+**3. Run the watchdog:** `ANDROID_SERIAL=127.0.0.1:<port> ./ucl.sh loop` (keep it running; in Termux use `termux-wake-lock`). It reconnects, starts the guard if it isn't running and warns when the battery is low and not charging (`termux-notification` if installed, otherwise printed).
+
+Adb over Wi-Fi opens another way into the phone. Only trusted keys can connect, but turn it off when you don't need it.
 
 ## Compatibility
 
