@@ -31,4 +31,4 @@ On the test phone, "USB powered: true" after a role switch often means 100 mA, n
 - `set-port-roles` is a debug interface; an Android update could change it.
 - Only tested on one phone. Marked experimental in the description.
 
-Project: smartplug (link to be added once published).
+Project: https://github.com/fattymango/smartplug
