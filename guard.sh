@@ -86,6 +86,10 @@ while :; do
   if [ -n "$lvl" ]; then
     if [ "$MODE" = plug ]; then n=$(cat $D/want 2>/dev/null); [ "$n" = off ] || n=on; else n=$(decide $lvl $want); fi
     [ "$n" = "$want" ] || { want=$n; wait=0; say "$lvl%: turning charging $want"; }; echo $want > $D/want
+    # Powered but no USB-C partner on the port: a USB-A to C cable (or a charger without USB-C signalling) can't be switched.
+    if [ "$chg" != "$want" ] && [ "$chg" != off ] && ! cabled; then
+      [ "$nousbc" = 1 ] || { say "charging is $chg but the port sees no USB-C partner (USB-A to C cable?): can't switch it, use a USB-C to C cable"; nousbc=1; }
+    else nousbc=0; fi
     if [ "$chg" != "$want" ] && cabled && [ $(date +%s) -ge $wait ]; then
       if switch_to $want; then bad=0; say "charging $want at $lvl% after $i tries, limit $max"
       else bad=$((bad+1)); wait=$(( $(date +%s) + 600 )); say "could not turn charging $want at $lvl% after $i tries ($chg), trying again in 10 minutes"; fi

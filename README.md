@@ -17,6 +17,7 @@ A software smart plug for Android: keeps a plugged-in phone's battery between 40
 ## Requirements
 
 - A phone with a dual-role USB-C port (`adb shell dumpsys usb` shows `dual`)
+- **A USB-C to USB-C connection to the charger.** A USB-A to USB-C cable does not work: the phone sees no USB-C partner, refuses the switch ("unsupported role combination") and keeps charging. The guard logs this.
 - adb, with USB debugging enabled
 - **Default USB configuration set to "No data transfer".** Otherwise every switch restarts adbd and kills the guard.
 
@@ -67,7 +68,7 @@ On [Homedroid](https://github.com/sudiptacmd/homedroid), SmartPlug runs as a mod
 - **A refused switch** ("unsupported role combination") waits 10 minutes before retrying, which once let the battery dip to 38%.
 - **The guard occasionally stops for an unknown reason.** The watchdog restarts it.
 - **Turning charging off sometimes doesn't hold.** Charging can come back after a minute, and the guard switches it off again.
-- **Only tested on one phone.** Wall chargers are untested.
+- **Only tested on one phone.** USB-C wall chargers are untested; USB-A chargers and A-to-C cables can't work.
 - **`set-port-roles` is a debug interface** that a system update can change or remove.
 
 ## For AI agents
@@ -105,6 +106,7 @@ Read this before changing or running anything.
 | Phone | Android | Charger | SWITCHES_ON | Result |
 |---|---|---|---|---|
 | Samsung Galaxy A70 (SM-A705FN) | 11 | Laptop USB-C | 2 | Works: 80% stop, 40% restart at ~2.3 A, many cycles over 2 days |
+| Samsung Galaxy A70 (SM-A705FN) | 11 | Laptop USB-A, A-to-C cable | – | **Doesn't work:** port shows no connection, switch refused, keeps charging at 1.8 A |
 
 ## License
 

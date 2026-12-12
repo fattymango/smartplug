@@ -30,7 +30,7 @@ def module():
     return {
         "id": "smartplug", "name": "SmartPlug",
         "description": "Keeps the battery between 40% and 80% while plugged in, with no root and no smart plug, by switching "
-                       "the USB-C port's power role. Needs 'adb tcpip 5555' from a computer once after every phone restart. "
+                       "the USB-C port's power role (needs a USB-C to C cable). Needs 'adb tcpip 5555' from a computer once after every phone restart. "
                        "Beta: tested on a Galaxy A70.",
         "port": 8790, "size": "≈ 15 MB", "install": install,
         "uninstall": "adb kill-server 2>/dev/null; rm -rf /usr/local/lib/smartplug; true",
