@@ -47,19 +47,19 @@ Commands: `install`, `restart` (to load config changes), `stop` (stops the guard
 
 `ucl.sh` runs anywhere adb runs, including on the phone itself: [Termux](https://termux.dev) (`pkg install android-tools`) or any Linux environment app with `bash`, `adb` and `timeout`. The phone grants adb access to itself over Wi-Fi, and then starts and watches the guard on its own. Over Wi-Fi, adb stays connected while the port switches, unlike over USB.
 
-Tested on the Galaxy A70 (Android 11, Wireless debugging, an Alpine environment on the phone): `watch` started the guard, `status`, `stop` and `cycle` worked, and charging came back at 2.3 A on the first try.
+Tested on the Galaxy A70 (Android 11, an Alpine environment on the phone): `watch` started the guard, `status`, `stop` and `cycle` worked, charging came back at 2.3 A on the first try, and after a cable replug killed the guard, the watchdog on port 5555 restarted it and the guard stopped charging at 81%.
 
 **1. Give the phone an adb key it trusts.** Pick one:
-- **Pair it:** Developer options → Wireless debugging → Pair device with pairing code. Then on the phone run `adb pair 127.0.0.1:<pairing port> <code>`.
-- **Or reuse your computer's key** (no pairing): copy `~/.android/adbkey` and `adbkey.pub` from a computer the phone already trusts over USB into `~/.android/` of the phone-side environment (`chmod 600`). Wireless debugging accepts keys that were authorized over USB. **That key gives debugging access to every device that trusts that computer, so keep it in the app's private storage and don't share it.**
+- **Pair it:** Developer options → Wireless debugging → Pair device with pairing code. Then on the phone run `adb pair 127.0.0.1:<pairing port> <code>`. Or connect with `adb connect 127.0.0.1:5555` after step 2 and accept the "Allow debugging" prompt on the phone screen.
+- **Or reuse your computer's key** (no pairing): copy `~/.android/adbkey` and `adbkey.pub` from a computer the phone already trusts over USB into `~/.android/` of the phone-side environment (`chmod 600`). The phone accepts keys that were authorized over USB, with no prompt. **That key gives debugging access to every device that trusts that computer, so keep it in the app's private storage and don't share it.**
 
-**2. Connect to itself.** Either:
-- **Wireless debugging (Android 11+):** use the IP and port shown on the Wireless debugging screen (`adb connect 127.0.0.1:<port>`). Android turns Wireless debugging off after a restart and picks a new port each time it is turned on, so after a restart you turn it on again and update the port.
-- **Or legacy TCP:** run `adb tcpip 5555` once from a computer over USB, then `adb connect 127.0.0.1:5555` on the phone. This needs a computer once after every phone restart, and it restarts adbd, which stops a running guard (`watch` starts it again).
+**2. Connect to itself on a fixed port.** Run `adb tcpip 5555` once from a computer over USB, then `adb connect 127.0.0.1:5555` on the phone. Use this legacy TCP port, **not the Wireless debugging port**. The Wireless debugging port is random and changes every time adbd restarts, and adbd restarts more often than you'd expect: unplugging or replugging the USB cable, toggling Wireless debugging, or a phone restart. When that happens a watchdog pointed at the old port can't reconnect, and adb builds without mDNS (such as Alpine's) can't find the new one. On the A70 a cable replug restarted adbd, which killed the guard. The watchdog on port 5555 reconnected and restarted it by itself within a few minutes.
 
-**3. Run the watchdog:** `ANDROID_SERIAL=127.0.0.1:<port> ./ucl.sh loop` (keep it running; in Termux use `termux-wake-lock`). It reconnects, starts the guard if it isn't running and warns when the battery is low and not charging (`termux-notification` if installed, otherwise printed).
+Port 5555 stays until the phone restarts. **After every phone restart, run `adb tcpip 5555` from a computer again** (the guard and watchdog need starting again anyway). The `adb tcpip` command itself restarts adbd, which stops a running guard; `watch` starts it again.
 
-Adb over Wi-Fi opens another way into the phone. Only trusted keys can connect, but turn it off when you don't need it.
+**3. Run the watchdog:** `ANDROID_SERIAL=127.0.0.1:5555 ./ucl.sh loop` (keep it running; in Termux use `termux-wake-lock`). It reconnects, starts the guard if it isn't running and warns when the battery is low and not charging (`termux-notification` if installed, otherwise printed).
+
+Adb over TCP opens another way into the phone: port 5555 can be reached from your whole network, not just the phone itself. Only trusted keys can connect, but use it only on a network you trust. `adb usb` from a computer, or a phone restart, closes it.
 
 ## Compatibility
 
