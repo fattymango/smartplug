@@ -21,6 +21,7 @@ On the test phone, "USB powered: true" after a role switch often means 100 mA, n
 
 - `node --test tests/*.test.cjs`: 310/310 pass.
 - **Physical device:** Samsung Galaxy A70 (SM-A705FN), Android 11, arm64, charged from a laptop's USB-C port, running a Homedroid 1.2.0 build with this module. About 9 automatic 40–80% cycles over 2 days, full current (2.2–2.5 A) back on the first try in almost every case. In plug mode, on/off requests from the phone switched within 25 s, and requests from another host got 403. After a cable replug restarted adbd and killed the guard, the watchdog restarted it. Installed from the module card: killing the guard, the module started it again within 41 s; killing the module, Homedroid started it again within 5 s. Other modules kept running.
+- **USB-A to C cable** (laptop USB-A port): the port reports no connection, `set-port-roles` is refused, the phone keeps charging; the guard logs that it cannot switch. The guide says a USB-C to C cable is required.
 - **Not done:** emulator run (an emulator has no USB-C power role to switch), Gradle unit tests and lint (no Android SDK on my machine), PSS/CPU sampling with `tools/bench.py`. The resource figures are estimates from `top` on the device.
 
 ## Known limits
