@@ -62,7 +62,7 @@ On [Homedroid](https://github.com/sudiptacmd/homedroid), SmartPlug runs as a mod
 ## Known issues (help wanted)
 
 - **Phone-only mode doesn't survive a phone restart.** It needs `adb tcpip 5555` from a computer and the loop started again.
-- **Nothing supervises the watchdog loop.** If its host app is killed, it stops (the guard keeps running).
+- **Nothing supervises the watchdog loop outside Homedroid.** In Termux, if the app is killed, the loop stops (the guard keeps running). As a Homedroid module it is supervised: Homedroid restarted it within 5 seconds in testing.
 - **No alerts in phone-only mode.** Without `termux-notification`, warnings only go to the log.
 - **A refused switch** ("unsupported role combination") waits 10 minutes before retrying, which once let the battery dip to 38%.
 - **The guard occasionally stops for an unknown reason.** The watchdog restarts it.
