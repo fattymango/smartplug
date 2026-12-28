@@ -38,6 +38,12 @@ attempt() { sw=1; [ "$1" = on ] && sw=$SWITCHES_ON; si=0; while [ $si -lt $sw ];
 # switch_to on|off: sets i to the number of tries
 switch_to() { i=0; while [ $i -lt $TRIES ]; do i=$((i+1)); attempt $1 || return 1; [ "$chg" = "$1" ] && return 0; done; return 1; }
 alive() { p=$(cat $D/pid 2>/dev/null) && [ "$p" != $$ ] && grep -q guard.sh /proc/$p/cmdline 2>/dev/null; }
+pmode() { dumpsys usb 2>/dev/null | grep -m1 -iE 'current_?mode=' | sed 's/.*=//; s/[ ,].*//'; }
+# Port left detached after a refused switch (seen when two switches overlap): try to bring it back.
+# Run only when charging should be on, nothing is powered and the port has no partner.
+unstick() { dumpsys usb set-port-roles $PORT sink device >/dev/null 2>&1
+  j=0; until cabled; do j=$((j+1)); [ $j -gt 200 ] && break; sleep 0.1; done
+  cabled || detach; cabled; }
 busy() { alive && { echo "the guard is running (pid $p); stop it first: smartplug.sh stop"; exit 1; }; }
 
 case ${1:-run} in
@@ -45,6 +51,7 @@ test)
   for c in "40 off on" "10 off on" "41 off off" "79 on on" "80 on off" "100 on off" "60 on on" "60 off off"; do set -- $c
     [ "$(decide $1 $2)" = "$3" ] || { echo "FAIL decide $c"; exit 1; }; done
   [ "$(echo 'UsbPort{id=port0, supportedModes=dual}' | sed -n 's/.*id=\(port[^ ,}]*\).*/\1/p')" = port0 ] || { echo "FAIL port"; exit 1; }
+  [ "$(printf '  connected=true\n        current_mode=none\n  current_mode=ufp\n' | grep -m1 -iE 'current_?mode=' | sed 's/.*=//; s/[ ,].*//')" = none ] || { echo "FAIL pmode"; exit 1; }
   echo "selftest ok (port $PORT, limits $LOW-$HIGH%, $SWITCHES_ON switch(es) for on)"; exit 0 ;;
 stop)
   alive && kill -9 $p && echo "stopped guard $p"; rm -f $D/pid
@@ -80,7 +87,7 @@ keep_app() {
 }
 up=0; read_bat; want=$(cat $D/want 2>/dev/null); [ "$want" = off ] || want=on
 [ "$MODE" = plug ] && lim="plug mode" || lim="limits $LOW-$HIGH%"
-say "started at $lvl%, charging $chg, $lim, port $PORT"; bad=0; wait=0
+say "started at $lvl%, charging $chg, $lim, port $PORT"; bad=0; wait=0; gone=0
 while :; do
   keep_app; read_bat
   if [ -n "$lvl" ]; then
@@ -90,6 +97,15 @@ while :; do
     if [ "$chg" != "$want" ] && [ "$chg" != off ] && ! cabled; then
       [ "$nousbc" = 1 ] || { say "charging is $chg but the port sees no USB-C partner (USB-A to C cable?): can't switch it, use a USB-C to C cable"; nousbc=1; }
     else nousbc=0; fi
+    # Wanted on, no power and no partner: a real unplug looks the same, so only log and retry every 10 minutes.
+    if [ "$want" = on ] && [ "$chg" = off ] && ! cabled; then
+      gone=$((gone+1))
+      if [ $gone -ge 2 ] && [ $(date +%s) -ge ${unwait:-0} ]; then
+        m=$(pmode); unwait=$(( $(date +%s) + 600 ))
+        if unstick; then say "port was detached ($m) with charging wanted on: reset it, trying to charge again"; wait=0
+        else say "port still detached ($m) at $lvl% with charging wanted on: cable unplugged or loose? trying again in 10 minutes"; fi
+      fi
+    else gone=0; unwait=0; fi
     if [ "$chg" != "$want" ] && cabled && [ $(date +%s) -ge $wait ]; then
       if switch_to $want; then bad=0; say "charging $want at $lvl% after $i tries, limit $max"
       else bad=$((bad+1)); wait=$(( $(date +%s) + 600 )); say "could not turn charging $want at $lvl% after $i tries ($chg), trying again in 10 minutes"; fi
